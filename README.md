@@ -2,6 +2,16 @@
 
 A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill for making a Spotify-Wrapped-style "year in review" story about anything with data: a brand, a shop, a team, a product, an app's users, an open-source project, a podcast, a gym member.
 
+<p align="center">
+  <a href="docs/demo.mp4"><img src="docs/demo.gif" width="300" alt="Animated example Wrapped story for a fictional coffee roaster"></a>
+</p>
+
+<p align="center"><b><a href="docs/demo.mp4">▶ Watch the full video with music</a></b> (1080×1920, beat-synced)</p>
+
+![All eight slides of the example story](docs/slides.png)
+
+*The example uses fictional data for "Juniper Coffee Roasters". It's the starter story that ships with the skill, exported by the skill's own scripts.*
+
 ## Install
 
 ```bash

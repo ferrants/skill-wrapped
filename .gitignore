@@ -3,3 +3,6 @@ export/
 .frames*/
 *.mp4
 *.gif
+!docs/*.mp4
+!docs/*.gif
+skills/wrapped/scripts/package-lock.json
