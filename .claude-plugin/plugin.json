@@ -1,0 +1,11 @@
+{
+  "name": "wrapped",
+  "version": "1.0.0",
+  "description": "Make a Spotify-Wrapped-style year-in-review story for any subject with data — interview, mine the stats, write the story, build an animated 9:16 HTML story, and export PNG stills, an email GIF and a beat-synced MP4.",
+  "author": {
+    "name": "Matt Ferrante"
+  },
+  "repository": "https://github.com/ferrants/skill-wrapped",
+  "license": "MIT",
+  "keywords": ["wrapped", "year-in-review", "recap", "story", "gif", "video", "data-storytelling"]
+}

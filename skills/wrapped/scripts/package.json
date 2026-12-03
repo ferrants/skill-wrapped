@@ -1,0 +1,8 @@
+{
+  "name": "wrapped-export-scripts",
+  "private": true,
+  "description": "Export helpers for the wrapped skill: stills, GIF, MP4.",
+  "dependencies": {
+    "playwright-core": "^1.48.0"
+  }
+}

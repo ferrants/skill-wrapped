@@ -1,0 +1,274 @@
+<!doctype html>
+<!--
+  Wrapped story starter. All data below is FICTIONAL (Juniper Coffee Roasters).
+
+  KEEP (the engine):
+    - .story frame 400x711 CSS px (9:16). Export scales it to 1080x1920 (deviceScaleFactor 2.7).
+    - Each <div class="slide"> is one slide, in order. The last slide is the summary card.
+    - Share-safe text:  <span class="m" data-safe="+31%">$1.2M</span>  (swapped by the toggle or ?safe)
+    - Count-up numbers: add class "count" to an element whose text is a number with optional prefix/suffix.
+    - One-line headlines: add class "fit" and it shrinks until it fits the slide width.
+    - Sparkline: <svg class="spark"> with .area/.line/.dot paths is drawn from the DAILY array.
+    - URL flags:  ?export (no chrome, for capture)  ?safe (share-safe mode)  #3 (open slide 3, paused)
+    - window.__frame(i, ms): show slide i and seek all CSS animations + count-ups to ms. Capture scripts use it,
+      so keep motion in CSS animations/transitions (or Web Animations), not setTimeout/rAF.
+
+  REPLACE (the look and the content):
+    - Fonts, colors (the --vars), backgrounds, decorations, slide layouts and copy. Everything here is a placeholder.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juniper Coffee Roasters · 2026 Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14121f;--c1:#ff6b4a;--c2:#ffd166;--c3:#2b2d6e;--c4:#b8f2e6;--night:#0f1024;--display:'Space Grotesk',system-ui,sans-serif;--text:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b0c12;color:#eee;font-family:var(--text);display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px;gap:18px}
+.top{width:min(400px,100%);display:flex;justify-content:space-between;align-items:center;gap:12px;font:600 12px var(--text);color:#aab}
+.toggle{display:flex;gap:3px;background:#1d1f2b;border-radius:999px;padding:3px}
+.toggle button{all:unset;cursor:pointer;padding:8px 12px;border-radius:999px;font:600 12px var(--text);color:#ccd}
+.toggle button[aria-pressed=true]{background:#fff;color:#111}
+.story{width:400px;max-width:100%;aspect-ratio:9/16;border-radius:24px;overflow:hidden;position:relative;cursor:pointer;user-select:none;font-family:var(--display);box-shadow:0 30px 80px -20px #000}
+.bars{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px;z-index:5}
+.bars i{flex:1;height:3px;background:rgba(255,255,255,.4);border-radius:2px;overflow:hidden;mix-blend-mode:difference}
+.bars i b{display:block;height:100%;width:0;background:#fff}
+.bars i.done b{width:100%}
+.bars i.on b{animation:fill 5s linear forwards}
+.paused .bars i.on b{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+.slide{position:absolute;inset:0;padding:60px 30px 30px;display:flex;flex-direction:column;opacity:0;pointer-events:none;overflow:hidden;isolation:isolate;color:var(--ink)}
+.slide.on{opacity:1}
+.kicker{font:800 12px var(--text);letter-spacing:.16em;text-transform:uppercase}
+.huge{font-weight:700;line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.fit{white-space:nowrap}
+.body{font:600 20px/1.25 var(--text);margin-top:12px}
+.foot{margin-top:auto;font:500 12px/1.4 var(--text);opacity:.75}
+.slide.on .pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+.slide.on .d1{animation-delay:.15s}.slide.on .d2{animation-delay:.4s}.slide.on .d3{animation-delay:.7s}
+@keyframes pop{from{transform:translateY(30px) scale(.92);opacity:0}}
+.slide.on .zoom{animation:zoom .75s cubic-bezier(.2,1.5,.4,1) .1s both}
+@keyframes zoom{from{transform:scale(2.2) rotate(-8deg);opacity:0}}
+.circle{position:absolute;border-radius:50%;z-index:-1}
+.slide.on .circle{animation:grow .9s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes grow{from{transform:scale(0)}}
+.tug{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:20px;background:#0002}
+.slide.on .tug{transform-origin:left;animation:growx .9s .45s cubic-bezier(.2,1,.3,1) both}
+@keyframes growx{from{transform:scaleX(0)}}
+.spark{width:100%;height:120px;margin:22px 0 6px;overflow:visible}
+.slide.on .spark .line{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s .35s ease-out forwards}
+.slide.on .spark .area{animation:fade .6s 1.2s both}
+.slide.on .spark .dot{animation:fade .3s 1.55s both}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid div{background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px}
+.grid small{display:block;font:700 10px var(--text);letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-bottom:4px}
+.grid strong{font-size:20px;line-height:1.05}
+.ctrl{display:flex;gap:10px}
+.ctrl button{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;background:#1d1f2b;display:grid;place-items:center;color:#eee;font:700 16px var(--text)}
+.ctrl button:focus-visible,.toggle button:focus-visible,.story:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.fine{width:min(400px,100%);font:500 12px/1.5 var(--text);color:#889;text-align:center;margin:0}
+html:has(body.export),body.export{overflow:hidden}
+body.export{padding:0;display:block;background:transparent}
+body.export .top,body.export .ctrl,body.export .fine,body.export .bars,body.export .live-only{display:none}
+body.export .story{width:400px;max-width:none;border-radius:0;box-shadow:none}
+@media (prefers-reduced-motion:reduce){body:not(.export) *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <span>PREVIEW · Juniper Coffee Roasters</span>
+  <div class="toggle" role="group" aria-label="Number mode">
+    <button type="button" aria-pressed="true" data-mode="raw">Full numbers</button>
+    <button type="button" aria-pressed="false" data-mode="safe">Share-safe</button>
+  </div>
+</div>
+
+<div class="story" id="story" tabindex="0" role="region" aria-label="2026 Wrapped story. Click the right side or press arrow keys to advance.">
+  <div class="bars" id="bars"></div>
+
+  <div class="slide" style="background:var(--night);color:#fff;justify-content:center">
+    <div class="circle" style="width:520px;height:520px;background:var(--c1);opacity:.25;left:-160px;top:300px"></div>
+    <div class="kicker pop">Juniper presents</div>
+    <div class="huge pop d1 fit" style="font-size:96px;color:var(--c2);margin-top:12px">JUNIPER</div>
+    <div class="huge pop d2" style="font-size:54px;margin-top:8px">2026<br>Wrapped</div>
+    <div class="kicker pop d3 live-only" style="margin-top:24px;color:var(--c2)">Tap to see your year →</div>
+  </div>
+
+  <div class="slide" style="background:var(--c1)">
+    <div class="circle" style="width:420px;height:420px;background:var(--c2);right:-190px;top:-120px"></div>
+    <div class="kicker pop">This year you sold</div>
+    <div class="huge pop d1" style="font-size:104px;margin-top:22px"><span class="m count" data-safe="+31%">$1.2M</span></div>
+    <div class="body pop d2"><span class="m" data-safe="more than 2025, Jan 1 – Nov 30.">of coffee, Jan 1 – Nov 30. Up 31% on 2025.</span></div>
+    <div class="foot pop d3" style="font-size:16px;font-weight:700;opacity:1">Bags only grew 9%. Customers traded up to the big bag.</div>
+  </div>
+
+  <div class="slide" style="background:var(--c3);color:#fff">
+    <div class="kicker pop" style="color:var(--c4)">How you stack up</div>
+    <div class="huge zoom" style="font-size:72px;color:var(--c2);margin-top:18px">TOP</div>
+    <div class="huge zoom fit" style="font-size:200px;color:var(--c2)">4%</div>
+    <div class="body pop d1">of independent roasters on the platform, by repeat customers.</div>
+    <div class="foot pop d3">Compared with every roaster on the platform. Shops stay anonymous.</div>
+  </div>
+
+  <div class="slide" style="background:var(--c4)">
+    <div class="kicker pop">Your #1 product</div>
+    <div class="huge pop d1" style="font-size:52px;margin-top:20px">Night Shift Espresso</div>
+    <div class="body pop d2">Dark, chocolatey, a little dangerous after 4pm.</div>
+    <div class="huge pop d3" style="font-size:88px;margin-top:auto"><span class="count">22,310</span></div>
+    <div class="body pop d3" style="margin-top:4px">bags. One every 24 minutes.</div>
+  </div>
+
+  <div class="slide" style="background:var(--c2)">
+    <div class="kicker pop">The great roast war</div>
+    <div class="pop d1" style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-top:26px;text-align:center">
+      <div style="background:#f4e3c1;border-radius:18px;padding:26px 8px"><b style="font-size:30px">Light</b><br><small style="font:700 12px var(--text)">4,812 bags</small></div>
+      <b style="font-size:24px">vs</b>
+      <div style="background:#3b2416;color:#fff;border-radius:18px;padding:26px 8px"><b style="font-size:30px">Dark</b><br><small style="font:700 12px var(--text)">4,790 bags</small></div>
+    </div>
+    <div class="tug pop d2" data-a="4812" data-b="4790"><i style="background:#f4e3c1"></i><i style="background:#3b2416"></i></div>
+    <div class="pop d2" style="display:flex;justify-content:space-between;font:800 12px var(--text);margin-top:6px"><span class="tug-a"></span><span class="tug-label"></span><span class="tug-b"></span></div>
+    <div class="huge pop d3" style="font-size:34px;margin-top:28px">Twenty-two bags apart. All year.</div>
+  </div>
+
+  <div class="slide" style="background:var(--c1)">
+    <div class="kicker pop">Your biggest day</div>
+    <div class="huge pop d1" style="font-size:84px;margin-top:16px">NOV 28</div>
+    <div class="body pop d1">Black Friday.</div>
+    <svg class="spark pop d2" viewBox="0 0 334 120" preserveAspectRatio="none" aria-hidden="true"><path class="area" fill="var(--ink)" fill-opacity=".18"/><path class="line" fill="none" stroke="var(--ink)" stroke-width="2"/><circle class="dot" r="6" fill="#fff" stroke="var(--ink)" stroke-width="3"/></svg>
+    <div class="huge pop d3" style="font-size:64px;margin-top:auto"><span class="m count" data-safe="6×">$18,400</span></div>
+    <div class="body pop d3" style="margin-top:4px"><span class="m" data-safe="an average day, in 24 hours.">in 24 hours. Six times an average day.</span></div>
+  </div>
+
+  <div class="slide" style="background:var(--night);color:#fff">
+    <div class="kicker pop" style="color:var(--c4)">Your shop personality</div>
+    <svg class="pop d1" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--c2)" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="margin-top:24px"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/></svg>
+    <div class="huge pop d1" style="font-size:54px;color:var(--c2);margin-top:12px">The Sunday Brewer</div>
+    <div class="body pop d2">1 in 3 orders lands on a <b>Sunday morning</b>. Your customers restock with the first cup.</div>
+  </div>
+
+  <div class="slide" style="background:var(--c2)">
+    <div class="kicker pop">Juniper · 2026 Wrapped</div>
+    <div class="huge pop d1" style="font-size:44px;margin-top:10px">Roasted. Toasted. Sold out.</div>
+    <svg class="spark pop d1" viewBox="0 0 334 120" preserveAspectRatio="none" aria-hidden="true" style="height:140px;margin-top:auto"><path class="area" fill="var(--ink)" fill-opacity=".9"/><path class="line" fill="none" stroke="var(--ink)" stroke-width="1"/><circle class="dot" r="0"/></svg>
+    <div class="kicker pop d1" style="font-size:10px;margin:2px 0 14px">Every day of 2026, Jan → Nov</div>
+    <div class="grid pop d2">
+      <div><small>Sales</small><strong><span class="m" data-safe="+31%">$1.2M</span></strong></div>
+      <div><small>Ranking</small><strong>Top 4%</strong></div>
+      <div><small>Hero</small><strong>Night Shift</strong></div>
+      <div><small>Best day</small><strong>Nov 28</strong></div>
+      <div><small>Roast war</small><strong>Light, barely</strong></div>
+      <div><small>Personality</small><strong>Sunday Brewer</strong></div>
+    </div>
+    <div class="pop d3" style="font:700 12px var(--text);margin-top:14px">example.com/wrapped</div>
+  </div>
+</div>
+
+<div class="ctrl">
+  <button type="button" id="prev" aria-label="Previous slide">‹</button>
+  <button type="button" id="pause" aria-label="Pause">❚❚</button>
+  <button type="button" id="next" aria-label="Next slide">›</button>
+</div>
+<p class="fine">Fictional example data. Sales Jan 1 – Nov 30 2026 vs the same period in 2025. Rankings are anonymous.</p>
+
+<script>
+// Daily values for the sparkline (one per day). Replace with real data; this fake series is generated.
+const DAILY = Array.from({length: 334}, (_, i) => 30 + 8 * Math.sin(i / 9) + (i % 7 === 6 ? 10 : 0) + i / 12 + (i === 331 ? 120 : 0));
+const SLIDE_MS = 5000;
+
+const params = new URLSearchParams(location.search);
+if (params.has('export')) document.body.classList.add('export');
+
+// share-safe swap
+document.querySelectorAll('.m').forEach(e => e.dataset.raw = e.innerHTML);
+document.querySelectorAll('.toggle button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.toggle button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const safe = b.dataset.mode === 'safe';
+  document.querySelectorAll('.count').forEach(e => delete e.dataset.final);
+  document.querySelectorAll('.m').forEach(e => e.innerHTML = safe ? e.dataset.safe : e.dataset.raw);
+  if (!window.__shown) startCount(slides[cur]);
+});
+if (params.has('safe')) document.querySelector('.toggle [data-mode=safe]').click();
+
+// one-line headlines shrink to fit
+document.fonts.ready.then(() => document.querySelectorAll('.fit').forEach(e => {
+  let fs = parseFloat(getComputedStyle(e).fontSize);
+  const box = e.closest('.slide').clientWidth - 60;
+  while (e.scrollWidth > box && fs > 12) { fs -= 2; e.style.fontSize = fs + 'px'; }
+}));
+
+// tug-of-war bars: percentages and label computed from data-a / data-b
+document.querySelectorAll('.tug').forEach(t => {
+  const a = +t.dataset.a, b = +t.dataset.b, pa = 100 * a / (a + b);
+  t.children[0].style.flex = a; t.children[1].style.flex = b;
+  const row = t.nextElementSibling;
+  row.querySelector('.tug-a').textContent = pa.toFixed(1) + '%';
+  row.querySelector('.tug-b').textContent = (100 - pa).toFixed(1) + '%';
+  row.querySelector('.tug-label').textContent = Math.abs(pa - 50) < 1 ? 'TOO CLOSE TO CALL' : (pa > 50 ? '← WINNER' : 'WINNER →');
+});
+
+// sparklines
+document.querySelectorAll('.spark').forEach(svg => {
+  const max = Math.max(...DAILY), H = 120, X = 334 / (DAILY.length - 1);
+  const d = 'M' + DAILY.map((v, i) => `${i * X},${H - v / max * H}`).join(' L');
+  svg.querySelector('.line').setAttribute('d', d);
+  svg.querySelector('.line').setAttribute('pathLength', '1');
+  svg.querySelector('.area').setAttribute('d', d + ` L334,${H} L0,${H} Z`);
+  const dot = svg.querySelector('.dot');
+  dot.setAttribute('cx', DAILY.indexOf(max) * X); dot.setAttribute('cy', 0);
+});
+
+// player
+const story = document.getElementById('story'), slides = [...story.querySelectorAll('.slide')], bars = document.getElementById('bars');
+slides.forEach(() => bars.insertAdjacentHTML('beforeend', '<i><b></b></i>'));
+let cur = 0, timer, paused = false;
+function show(n) {
+  cur = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => s.classList.toggle('on', i === cur));
+  [...bars.children].forEach((b, i) => { b.className = i < cur ? 'done' : i === cur ? 'on' : ''; b.firstChild.style.animation = 'none'; b.offsetWidth; b.firstChild.style.animation = ''; });
+  clearTimeout(timer);
+  if (!window.__shown) startCount(slides[cur]);
+  if (!paused && cur < slides.length - 1) timer = setTimeout(() => show(cur + 1), SLIDE_MS);
+}
+story.addEventListener('click', e => { const r = story.getBoundingClientRect(); show(e.clientX - r.left < r.width / 3 ? cur - 1 : cur + 1); });
+story.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(cur + 1); } if (e.key === 'ArrowLeft') show(cur - 1); });
+document.getElementById('prev').onclick = () => show(cur - 1);
+document.getElementById('next').onclick = () => show(cur + 1);
+document.getElementById('pause').onclick = e => {
+  paused = !paused; story.classList.toggle('paused', paused);
+  e.currentTarget.setAttribute('aria-label', paused ? 'Play' : 'Pause'); e.currentTarget.textContent = paused ? '▶' : '❚❚';
+  show(cur);
+};
+
+// count-ups: live with requestAnimationFrame, deterministic for capture through window.__frame
+const COUNT_DELAY = 200, COUNT_MS = 1300, ease = p => 1 - Math.pow(1 - p, 3);
+function fmtAt(final, p) {
+  const m = final.match(/^([^\d]*)(\d[\d,]*\.?\d*)(.*)$/s); if (!m) return final;
+  const num = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length;
+  let v = (num * ease(Math.max(0, Math.min(1, p)))).toFixed(dec);
+  if (m[2].includes(',')) v = Number(v).toLocaleString('en-US', {minimumFractionDigits: dec, maximumFractionDigits: dec});
+  return m[1] + v + m[3];
+}
+function counters(slide, t) { slide.querySelectorAll('.count').forEach(e => { if (!e.dataset.final) e.dataset.final = e.textContent; e.textContent = fmtAt(e.dataset.final, (t - COUNT_DELAY) / COUNT_MS); }); }
+let raf;
+function startCount(slide) {
+  document.querySelectorAll('.count').forEach(e => { if (e.dataset.final) { e.textContent = e.dataset.final; delete e.dataset.final; } });
+  cancelAnimationFrame(raf); const t0 = performance.now();
+  const tick = () => { const t = performance.now() - t0; counters(slide, t); if (t < COUNT_DELAY + COUNT_MS) raf = requestAnimationFrame(tick); }; tick();
+}
+window.__frame = (i, t) => {
+  if (cur !== i || !window.__shown) { paused = true; window.__shown = 1; cancelAnimationFrame(raf); show(i); }
+  document.body.offsetWidth;
+  document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; });
+  counters(slides[i], t);
+};
+
+const h = parseInt(location.hash.slice(1));
+if (h >= 0) { paused = true; story.classList.add('paused'); }
+show(h >= 0 ? h : 0);
+</script>
+</body>
+</html>
